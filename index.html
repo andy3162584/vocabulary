@@ -29,9 +29,7 @@
       padding: 2vh 3vw;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     /* ================= 1. 角色選擇畫面 ================= */
     .setup-title {
@@ -165,7 +163,6 @@
       border-radius: 50px;
     }
 
-    /* 上半部：中央題目圖片區 */
     .question-zone {
       height: 40%;
       background: white;
@@ -178,20 +175,29 @@
       position: relative;
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+      overflow: hidden;
+      padding: 12px;
     }
 
     .question-zone:active { transform: scale(0.99); }
 
-    .question-pic {
+    .question-pic-emoji {
       font-size: 12vw;
       line-height: 1;
+    }
+
+    .question-pic-img {
+      max-height: 92%;
+      max-width: 70%;
+      object-fit: contain;
+      border-radius: 16px;
     }
 
     .speaker-btn {
       position: absolute;
       right: 24px;
       bottom: 16px;
-      font-size: 2.5vw;
+      font-size: 2.2vw;
       background: #eff6ff;
       border: 3px solid #3b82f6;
       border-radius: 50px;
@@ -200,7 +206,6 @@
       font-weight: bold;
     }
 
-    /* 下半部：左右雙人選項區（符合小朋友身高） */
     .battle-zone {
       height: 47%;
       display: grid;
@@ -216,15 +221,8 @@
       gap: 14px;
     }
 
-    .p1-pad {
-      background-color: #fef2f2;
-      border: 4px solid #fca5a5;
-    }
-
-    .p2-pad {
-      background-color: #eff6ff;
-      border: 4px solid #93c5fd;
-    }
+    .p1-pad { background-color: #fef2f2; border: 4px solid #fca5a5; }
+    .p2-pad { background-color: #eff6ff; border: 4px solid #93c5fd; }
 
     .opt-btn {
       font-size: 2.8vw;
@@ -241,19 +239,9 @@
       word-break: break-word;
     }
 
-    .p1-pad .opt-btn {
-      border: 4px solid #ef4444;
-      box-shadow: 0 5px 0 #dc2626;
-    }
-
-    .p2-pad .opt-btn {
-      border: 4px solid #3b82f6;
-      box-shadow: 0 5px 0 #2563eb;
-    }
-
-    .opt-btn:active {
-      transform: translateY(3px);
-    }
+    .p1-pad .opt-btn { border: 4px solid #ef4444; box-shadow: 0 5px 0 #dc2626; }
+    .p2-pad .opt-btn { border: 4px solid #3b82f6; box-shadow: 0 5px 0 #2563eb; }
+    .opt-btn:active { transform: translateY(3px); }
 
     .opt-btn.correct {
       background-color: #22c55e !important;
@@ -284,22 +272,9 @@
       background: radial-gradient(circle, #ffffff 0%, #fef08a 100%);
     }
 
-    .winner-crown {
-      font-size: 5vw;
-      margin-bottom: -10px;
-    }
-
-    .winner-avatar {
-      font-size: 11vw;
-      line-height: 1.1;
-    }
-
-    .winner-title {
-      font-size: 4.5vw;
-      font-weight: 900;
-      color: #b45309;
-      margin: 1vh 0;
-    }
+    .winner-crown { font-size: 5vw; margin-bottom: -10px; }
+    .winner-avatar { font-size: 11vw; line-height: 1.1; }
+    .winner-title { font-size: 4.5vw; font-weight: 900; color: #b45309; margin: 1vh 0; }
 
     .final-scores-box {
       display: flex;
@@ -321,14 +296,12 @@
     <div class="setup-title">🎮 請選擇你們的角色！</div>
     
     <div class="players-setup-grid">
-      <!-- Player 1 選擇區 -->
       <div class="player-setup-card p1-theme">
         <div class="player-badge p1-bg">Player 1（紅隊）</div>
         <div class="selected-preview" id="p1Preview">❓</div>
         <div class="avatar-grid" id="p1AvatarGrid"></div>
       </div>
 
-      <!-- Player 2 選擇區 -->
       <div class="player-setup-card p2-theme">
         <div class="player-badge p2-bg">Player 2（藍隊）</div>
         <div class="selected-preview" id="p2Preview">❓</div>
@@ -336,10 +309,10 @@
       </div>
     </div>
 
-    <button id="startBtn" class="start-btn" disabled onclick="startGame()">請兩位玩家先選角色</button>
+    <button id="startBtn" class="start-btn" disabled onclick="startGame()">載入題庫中...</button>
   </div>
 
-  <!-- 步驟 2～4：8 題雙人搶答主畫面 -->
+  <!-- 步驟 2～4：雙人搶答主畫面 -->
   <div id="gameScreen" class="screen hidden">
     <div class="game-top-bar">
       <div class="score-pill p1-bg">
@@ -355,13 +328,12 @@
       </div>
     </div>
 
-    <!-- 中央大圖與發音 -->
+    <!-- 中央大圖與發音（自動支援圖片或 Emoji） -->
     <div class="question-zone" onclick="replayWord()">
-      <div class="question-pic" id="questionPic">🍎</div>
+      <div id="questionVisual"></div>
       <div class="speaker-btn">🔊 重聽發音</div>
     </div>
 
-    <!-- 左右雙人各四個選項 -->
     <div class="battle-zone">
       <div class="player-pad p1-pad" id="p1Options"></div>
       <div class="player-pad p2-pad" id="p2Options"></div>
@@ -384,31 +356,34 @@
   </div>
 
   <script>
-    // 可供選擇的角色清單
     const avatars = ["🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🦁", "🐸"];
-
-    // 8 題單字題庫（可自由修改或擴充）
-    const questionBank = [
-      { word: "apple", pic: "🍎", options: ["apple", "banana", "grape", "orange"] },
-      { word: "dog", pic: "🐶", options: ["cat", "dog", "pig", "cow"] },
-      { word: "bus", pic: "🚌", options: ["car", "bike", "bus", "train"] },
-      { word: "banana", pic: "🍌", options: ["apple", "peach", "lemon", "banana"] },
-      { word: "fish", pic: "🐟", options: ["bird", "fish", "duck", "frog"] },
-      { word: "book", pic: "📖", options: ["pen", "bag", "book", "desk"] },
-      { word: "sun", pic: "☀️", options: ["moon", "star", "cloud", "sun"] },
-      { word: "cat", pic: "🐱", options: ["cat", "tiger", "bear", "rabbit"] }
-    ];
+    let questionBank = [];
 
     let p1Avatar = null;
     let p2Avatar = null;
     let p1Score = 0;
     let p2Score = 0;
     let currentQIndex = 0;
-    let roundLocked = false; // 該題是否已被搶答成功
-    let p1Cooldown = false;  // 防止 P1 答錯後連續亂按
-    let p2Cooldown = false;  // 防止 P2 答錯後連續亂按
+    let roundLocked = false;
+    let p1Cooldown = false;
+    let p2Cooldown = false;
 
-    // 初始化角色選擇按鈕
+    // 從外部 questions.json 載入題庫（加上時間戳記防止讀到舊快取）
+    async function loadQuestionsFromDB() {
+      try {
+        const response = await fetch('questions.json?t=' + Date.now());
+        if (!response.ok) throw new Error('找不到題庫檔');
+        questionBank = await response.json();
+      } catch (err) {
+        // 若尚未建立 questions.json，使用預設備用題庫
+        questionBank = [
+          { word: "apple", pic: "🍎", options: ["apple", "banana", "grape", "orange"] },
+          { word: "dog", pic: "🐶", options: ["cat", "dog", "pig", "cow"] }
+        ];
+      }
+      initSetup();
+    }
+
     function initSetup() {
       const p1Grid = document.getElementById('p1AvatarGrid');
       const p2Grid = document.getElementById('p2AvatarGrid');
@@ -416,20 +391,20 @@
       p2Grid.innerHTML = '';
 
       avatars.forEach(emoji => {
-        // Player 1 角色按鈕
         const btn1 = document.createElement('button');
         btn1.className = 'avatar-btn';
         btn1.innerText = emoji;
         btn1.onclick = () => selectAvatar(1, emoji, btn1);
         p1Grid.appendChild(btn1);
 
-        // Player 2 角色按鈕
         const btn2 = document.createElement('button');
         btn2.className = 'avatar-btn';
         btn2.innerText = emoji;
         btn2.onclick = () => selectAvatar(2, emoji, btn2);
         p2Grid.appendChild(btn2);
       });
+
+      updateStartButtonState();
     }
 
     function selectAvatar(player, emoji, clickedBtn) {
@@ -445,16 +420,20 @@
         document.querySelectorAll('#p2AvatarGrid .avatar-btn').forEach(b => b.classList.remove('active-p2'));
         clickedBtn.classList.add('active-p2');
       }
+      updateStartButtonState();
+    }
 
-      // 兩位玩家都選好角色後，解鎖開始按鈕
+    function updateStartButtonState() {
       const startBtn = document.getElementById('startBtn');
-      if (p1Avatar && p2Avatar) {
+      if (p1Avatar && p2Avatar && questionBank.length > 0) {
         startBtn.disabled = false;
-        startBtn.innerText = "🚀 開始對戰！";
+        startBtn.innerText = `🚀 開始對戰！（共 ${questionBank.length} 題）`;
+      } else {
+        startBtn.disabled = true;
+        startBtn.innerText = "請兩位玩家先選角色";
       }
     }
 
-    // 語音發音
     function speakWord(text) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
@@ -470,7 +449,6 @@
       }
     }
 
-    // 音效產生器
     function playClickTone() {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = ctx.createOscillator();
@@ -507,7 +485,6 @@
       }
     }
 
-    // 步驟 2：開始遊戲
     function startGame() {
       p1Score = 0;
       p2Score = 0;
@@ -530,16 +507,21 @@
       document.getElementById('progressText').innerText = `第 ${currentQIndex + 1} / ${questionBank.length} 題`;
     }
 
-    // 步驟 3：載入題目與雙人各自的四個選項
     function loadQuestion() {
       roundLocked = false;
       p1Cooldown = false;
       p2Cooldown = false;
 
       const q = questionBank[currentQIndex];
-      document.getElementById('questionPic').innerText = q.pic;
+      const visualContainer = document.getElementById('questionVisual');
+      
+      // 判斷是老師上傳的圖片，還是 Emoji
+      if (q.pic.startsWith('data:image') || q.pic.startsWith('http')) {
+        visualContainer.innerHTML = `<img src="${q.pic}" class="question-pic-img" alt="單字圖片">`;
+      } else {
+        visualContainer.innerHTML = `<div class="question-pic-emoji">${q.pic}</div>`;
+      }
 
-      // 幫 P1 和 P2 各自隨機打亂選項順序（避免兩邊位置一模一樣直接偷看）
       renderPlayerOptions(1, 'p1Options', q.options, q.word);
       renderPlayerOptions(2, 'p2Options', q.options, q.word);
 
@@ -555,20 +537,17 @@
         const btn = document.createElement('button');
         btn.className = 'opt-btn';
         btn.innerText = opt;
-        // 支援觸控與滑鼠點擊
         btn.onclick = () => handleAnswer(player, btn, opt, answer);
         container.appendChild(btn);
       });
     }
 
-    // 處理玩家搶答
     function handleAnswer(player, btn, selected, answer) {
       if (roundLocked) return;
       if (player === 1 && p1Cooldown) return;
       if (player === 2 && p2Cooldown) return;
 
       if (selected === answer) {
-        // 答對了！鎖定本題，該玩家加分
         roundLocked = true;
         btn.classList.add('correct');
         playResultTone(true);
@@ -578,7 +557,6 @@
         else p2Score++;
         updateScoreBoard();
 
-        // 1.2 秒後進入下一題或結算
         setTimeout(() => {
           currentQIndex++;
           if (currentQIndex < questionBank.length) {
@@ -590,7 +568,6 @@
         }, 1200);
 
       } else {
-        // 答錯了！懲罰該玩家冷卻 0.8 秒（避免亂點），另一位玩家仍可搶答
         btn.classList.add('wrong');
         playResultTone(false);
 
@@ -610,7 +587,6 @@
       }
     }
 
-    // 步驟 5 & 6：結算畫面顯示獲勝角色
     function showResult() {
       document.getElementById('gameScreen').classList.add('hidden');
       document.getElementById('resultScreen').classList.remove('hidden');
@@ -640,23 +616,18 @@
       }
     }
 
-    // 步驟 7：回到步驟 1（重新選角）
     function resetToSetup() {
       p1Avatar = null;
       p2Avatar = null;
       document.getElementById('p1Preview').innerText = "❓";
       document.getElementById('p2Preview').innerText = "❓";
-      const startBtn = document.getElementById('startBtn');
-      startBtn.disabled = true;
-      startBtn.innerText = "請兩位玩家先選角色";
-
       initSetup();
       document.getElementById('resultScreen').classList.add('hidden');
       document.getElementById('setupScreen').classList.remove('hidden');
     }
 
-    // 網頁載入時初始化選角畫面
-    initSetup();
+    // 啟動時先讀取資料庫
+    loadQuestionsFromDB();
   </script>
 </body>
 </html>

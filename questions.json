@@ -1,0 +1,10 @@
+[
+  { "word": "apple", "pic": "🍎", "options": ["apple", "banana", "grape", "orange"] },
+  { "word": "dog", "pic": "🐶", "options": ["cat", "dog", "pig", "cow"] },
+  { "word": "bus", "pic": "🚌", "options": ["car", "bike", "bus", "train"] },
+  { "word": "banana", "pic": "🍌", "options": ["apple", "peach", "lemon", "banana"] },
+  { "word": "fish", "pic": "🐟", "options": ["bird", "fish", "duck", "frog"] },
+  { "word": "book", "pic": "📖", "options": ["pen", "bag", "book", "desk"] },
+  { "word": "sun", "pic": "☀️", "options": ["moon", "star", "cloud", "sun"] },
+  { "word": "cat", "pic": "🐱", "options": ["cat", "tiger", "bear", "rabbit"] }
+]
