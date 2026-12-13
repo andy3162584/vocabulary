@@ -3,222 +3,487 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>教室單字大挑戰 - 測試版</title>
+  <title>教室雙人單字對戰</title>
   <style>
     * {
       box-sizing: border-box;
-      user-select: none; /* 防止小朋友連點時反白選取到文字 */
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       margin: 0;
-      padding: 2vh 4vw;
+      padding: 0;
       height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background-color: #f8fafc;
-      font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+      width: 100vw;
       overflow: hidden;
+      font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background-color: #f1f5f9;
     }
 
-    /* 頂部資訊列：進度與分數 */
-    .header {
-      height: 10%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 2.2vw;
-      font-weight: bold;
-      color: #334155;
-    }
-
-    .score-badge {
-      background-color: #fef08a;
-      color: #854d0e;
-      padding: 8px 24px;
-      border-radius: 50px;
-      border: 3px solid #eab308;
-    }
-
-    /* 上半部：題目圖片與發音區（佔 48% 高度） */
-    .display-zone {
-      height: 48%;
+    .screen {
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background-color: #ffffff;
-      border-radius: 28px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
-      margin-bottom: 2vh;
-      cursor: pointer;
-      border: 4px solid #e2e8f0;
-      transition: transform 0.1s;
-    }
-
-    .display-zone:active {
-      transform: scale(0.98);
-    }
-
-    .emoji-pic {
-      font-size: 13vw; /* 超大圖片，教室最後一排也看得清楚 */
-      line-height: 1.1;
-    }
-
-    .sound-hint {
-      margin-top: 12px;
-      font-size: 2vw;
-      color: #2563eb;
-      background-color: #eff6ff;
-      padding: 8px 24px;
-      border-radius: 50px;
-      font-weight: bold;
-    }
-
-    /* 下半部：四個超大選項按鈕（佔 42% 高度，符合小朋友身高） */
-    .touch-zone {
-      height: 42%;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-    }
-
-    .option-btn {
-      font-size: 4.2vw;
-      font-weight: 800;
-      color: #1e293b;
-      background-color: #ffffff;
-      border: 5px solid #3b82f6;
-      border-radius: 24px;
-      cursor: pointer;
-      box-shadow: 0 6px 0 #2563eb;
-      transition: all 0.1s;
-    }
-
-    .option-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #2563eb;
-    }
-
-    /* 答對與答錯的視覺回饋 */
-    .option-btn.correct {
-      background-color: #22c55e;
-      border-color: #16a34a;
-      box-shadow: 0 6px 0 #15803d;
-      color: #ffffff;
-    }
-
-    .option-btn.wrong {
-      background-color: #fca5a5;
-      border-color: #ef4444;
-      box-shadow: 0 6px 0 #dc2626;
-      color: #7f1d1d;
-      animation: shake 0.3s;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-10px); }
-      75% { transform: translateX(10px); }
-    }
-
-    /* 開始與結束的覆蓋畫面 */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 23, 42, 0.9);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      z-index: 10;
-      text-align: center;
-    }
-
-    .overlay h1 {
-      font-size: 5vw;
-      margin-bottom: 20px;
-    }
-
-    .start-btn {
-      font-size: 3.5vw;
-      font-weight: bold;
-      padding: 20px 50px;
-      background-color: #f59e0b;
-      color: white;
-      border: none;
-      border-radius: 60px;
-      cursor: pointer;
-      box-shadow: 0 8px 0 #b45309;
-    }
-
-    .start-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 4px 0 #b45309;
+      padding: 2vh 3vw;
     }
 
     .hidden {
       display: none !important;
     }
+
+    /* ================= 1. 角色選擇畫面 ================= */
+    .setup-title {
+      text-align: center;
+      font-size: 3.5vw;
+      font-weight: 900;
+      color: #1e293b;
+      margin: 1vh 0 2vh 0;
+    }
+
+    .players-setup-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3vw;
+      margin-bottom: 2vh;
+    }
+
+    .player-setup-card {
+      border-radius: 28px;
+      padding: 2vh 2vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .p1-theme { border: 6px solid #ef4444; }
+    .p2-theme { border: 6px solid #3b82f6; }
+
+    .player-badge {
+      font-size: 2.5vw;
+      font-weight: 800;
+      padding: 8px 32px;
+      border-radius: 50px;
+      color: white;
+    }
+    .p1-bg { background-color: #ef4444; }
+    .p2-bg { background-color: #3b82f6; }
+
+    .selected-preview {
+      font-size: 7vw;
+      height: 14vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    .avatar-btn {
+      font-size: 3.5vw;
+      padding: 10px 0;
+      border-radius: 18px;
+      border: 3px solid #cbd5e1;
+      background-color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .avatar-btn:active { transform: scale(0.92); }
+    .avatar-btn.active-p1 {
+      border-color: #ef4444;
+      background-color: #fee2e2;
+      transform: scale(1.06);
+    }
+    .avatar-btn.active-p2 {
+      border-color: #3b82f6;
+      background-color: #dbeafe;
+      transform: scale(1.06);
+    }
+
+    .start-btn {
+      align-self: center;
+      font-size: 3vw;
+      font-weight: 900;
+      padding: 16px 60px;
+      border-radius: 60px;
+      border: none;
+      background-color: #22c55e;
+      color: white;
+      box-shadow: 0 8px 0 #15803d;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .start-btn:disabled {
+      background-color: #94a3b8;
+      box-shadow: 0 8px 0 #64748b;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .start-btn:not(:disabled):active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #15803d;
+    }
+
+    /* ================= 2. 遊戲對戰畫面 ================= */
+    .game-top-bar {
+      height: 10%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 2.2vw;
+      font-weight: 800;
+      padding: 6px 24px;
+      border-radius: 50px;
+      color: white;
+    }
+
+    .progress-pill {
+      font-size: 2.2vw;
+      font-weight: 900;
+      color: #334155;
+      background: #e2e8f0;
+      padding: 8px 28px;
+      border-radius: 50px;
+    }
+
+    /* 上半部：中央題目圖片區 */
+    .question-zone {
+      height: 40%;
+      background: white;
+      border-radius: 28px;
+      border: 4px solid #cbd5e1;
+      margin: 1vh 0 2vh 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    }
+
+    .question-zone:active { transform: scale(0.99); }
+
+    .question-pic {
+      font-size: 12vw;
+      line-height: 1;
+    }
+
+    .speaker-btn {
+      position: absolute;
+      right: 24px;
+      bottom: 16px;
+      font-size: 2.5vw;
+      background: #eff6ff;
+      border: 3px solid #3b82f6;
+      border-radius: 50px;
+      padding: 8px 20px;
+      color: #1d4ed8;
+      font-weight: bold;
+    }
+
+    /* 下半部：左右雙人選項區（符合小朋友身高） */
+    .battle-zone {
+      height: 47%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3vw;
+    }
+
+    .player-pad {
+      border-radius: 24px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .p1-pad {
+      background-color: #fef2f2;
+      border: 4px solid #fca5a5;
+    }
+
+    .p2-pad {
+      background-color: #eff6ff;
+      border: 4px solid #93c5fd;
+    }
+
+    .opt-btn {
+      font-size: 2.8vw;
+      font-weight: 800;
+      border-radius: 18px;
+      background: white;
+      color: #1e293b;
+      cursor: pointer;
+      transition: transform 0.08s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      word-break: break-word;
+    }
+
+    .p1-pad .opt-btn {
+      border: 4px solid #ef4444;
+      box-shadow: 0 5px 0 #dc2626;
+    }
+
+    .p2-pad .opt-btn {
+      border: 4px solid #3b82f6;
+      box-shadow: 0 5px 0 #2563eb;
+    }
+
+    .opt-btn:active {
+      transform: translateY(3px);
+    }
+
+    .opt-btn.correct {
+      background-color: #22c55e !important;
+      border-color: #16a34a !important;
+      box-shadow: 0 5px 0 #15803d !important;
+      color: white !important;
+    }
+
+    .opt-btn.wrong {
+      background-color: #94a3b8 !important;
+      border-color: #64748b !important;
+      box-shadow: 0 5px 0 #475569 !important;
+      color: #f1f5f9 !important;
+      animation: shake 0.3s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    /* ================= 3. 結算獲勝畫面 ================= */
+    .result-screen {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle, #ffffff 0%, #fef08a 100%);
+    }
+
+    .winner-crown {
+      font-size: 5vw;
+      margin-bottom: -10px;
+    }
+
+    .winner-avatar {
+      font-size: 11vw;
+      line-height: 1.1;
+    }
+
+    .winner-title {
+      font-size: 4.5vw;
+      font-weight: 900;
+      color: #b45309;
+      margin: 1vh 0;
+    }
+
+    .final-scores-box {
+      display: flex;
+      gap: 4vw;
+      font-size: 2.5vw;
+      font-weight: 800;
+      background: white;
+      padding: 16px 40px;
+      border-radius: 50px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+      margin-bottom: 3vh;
+    }
   </style>
 </head>
 <body>
 
-  <!-- 開始畫面（用來喚醒教室大螢幕的瀏覽器音效與語音） -->
-  <div id="startScreen" class="overlay">
-    <h1>🍎 教室單字大挑戰 🐶</h1>
-    <button class="start-btn" onclick="startGame()">點擊開始上課！</button>
+  <!-- 步驟 1：雙人角色選擇畫面 -->
+  <div id="setupScreen" class="screen">
+    <div class="setup-title">🎮 請選擇你們的角色！</div>
+    
+    <div class="players-setup-grid">
+      <!-- Player 1 選擇區 -->
+      <div class="player-setup-card p1-theme">
+        <div class="player-badge p1-bg">Player 1（紅隊）</div>
+        <div class="selected-preview" id="p1Preview">❓</div>
+        <div class="avatar-grid" id="p1AvatarGrid"></div>
+      </div>
+
+      <!-- Player 2 選擇區 -->
+      <div class="player-setup-card p2-theme">
+        <div class="player-badge p2-bg">Player 2（藍隊）</div>
+        <div class="selected-preview" id="p2Preview">❓</div>
+        <div class="avatar-grid" id="p2AvatarGrid"></div>
+      </div>
+    </div>
+
+    <button id="startBtn" class="start-btn" disabled onclick="startGame()">請兩位玩家先選角色</button>
   </div>
 
-  <!-- 過關結算畫面 -->
-  <div id="endScreen" class="overlay hidden">
-    <h1>🎉 太棒了！全部過關！</h1>
-    <p id="finalScore" style="font-size: 3vw; margin-bottom: 30px;"></p>
-    <button class="start-btn" onclick="startGame()">再玩一次</button>
+  <!-- 步驟 2～4：8 題雙人搶答主畫面 -->
+  <div id="gameScreen" class="screen hidden">
+    <div class="game-top-bar">
+      <div class="score-pill p1-bg">
+        <span id="p1HudAvatar">🐶</span>
+        <span>P1：<span id="p1ScoreText">0</span> 分</span>
+      </div>
+
+      <div class="progress-pill" id="progressText">第 1 / 8 題</div>
+
+      <div class="score-pill p2-bg">
+        <span id="p2HudAvatar">🐱</span>
+        <span>P2：<span id="p2ScoreText">0</span> 分</span>
+      </div>
+    </div>
+
+    <!-- 中央大圖與發音 -->
+    <div class="question-zone" onclick="replayWord()">
+      <div class="question-pic" id="questionPic">🍎</div>
+      <div class="speaker-btn">🔊 重聽發音</div>
+    </div>
+
+    <!-- 左右雙人各四個選項 -->
+    <div class="battle-zone">
+      <div class="player-pad p1-pad" id="p1Options"></div>
+      <div class="player-pad p2-pad" id="p2Options"></div>
+    </div>
   </div>
 
-  <!-- 遊戲主畫面 -->
-  <div class="header">
-    <div id="progressText">題目：1 / 5</div>
-    <div class="score-badge" id="scoreText">⭐ 星星：0</div>
-  </div>
+  <!-- 步驟 5～7：結算獲勝畫面 -->
+  <div id="resultScreen" class="screen result-screen hidden">
+    <div class="winner-crown" id="winnerCrown">👑</div>
+    <div class="winner-avatar" id="winnerAvatar">🐶</div>
+    <div class="winner-title" id="winnerTitle">Player 1 獲勝！</div>
+    
+    <div class="final-scores-box">
+      <div style="color: #ef4444;" id="p1FinalText">🐶 P1：5 分</div>
+      <div>|</div>
+      <div style="color: #3b82f6;" id="p2FinalText">🐱 P2：3 分</div>
+    </div>
 
-  <!-- 上半部：點擊圖片區域可重聽發音 -->
-  <div class="display-zone" onclick="replayCurrentWord()">
-    <div class="emoji-pic" id="picDisplay">🍎</div>
-    <div class="sound-hint">🔊 點擊圖片聽發音（或按空白鍵）</div>
+    <button class="start-btn" onclick="resetToSetup()">🔄 再玩一次（重新選角）</button>
   </div>
-
-  <!-- 下半部：四個大按鈕 -->
-  <div class="touch-zone" id="optionsContainer"></div>
 
   <script>
-    // 測試用單字庫（未來只要修改這裡就能換單字）
-    const wordList = [
-      { word: "apple", pic: "🍎", options: ["apple", "banana", "dog", "car"] },
-      { word: "dog", pic: "🐶", options: ["cat", "dog", "fish", "bird"] },
-      { word: "banana", pic: "🍌", options: ["grape", "apple", "banana", "milk"] },
-      { word: "bus", pic: "🚌", options: ["bike", "train", "bus", "ship"] },
-      { word: "cat", pic: "🐱", options: ["pig", "lion", "bear", "cat"] }
+    // 可供選擇的角色清單
+    const avatars = ["🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🦁", "🐸"];
+
+    // 8 題單字題庫（可自由修改或擴充）
+    const questionBank = [
+      { word: "apple", pic: "🍎", options: ["apple", "banana", "grape", "orange"] },
+      { word: "dog", pic: "🐶", options: ["cat", "dog", "pig", "cow"] },
+      { word: "bus", pic: "🚌", options: ["car", "bike", "bus", "train"] },
+      { word: "banana", pic: "🍌", options: ["apple", "peach", "lemon", "banana"] },
+      { word: "fish", pic: "🐟", options: ["bird", "fish", "duck", "frog"] },
+      { word: "book", pic: "📖", options: ["pen", "bag", "book", "desk"] },
+      { word: "sun", pic: "☀️", options: ["moon", "star", "cloud", "sun"] },
+      { word: "cat", pic: "🐱", options: ["cat", "tiger", "bear", "rabbit"] }
     ];
 
-    let currentIndex = 0;
-    let score = 0;
-    let isLocked = false; // 防止小朋友連點誤觸
+    let p1Avatar = null;
+    let p2Avatar = null;
+    let p1Score = 0;
+    let p2Score = 0;
+    let currentQIndex = 0;
+    let roundLocked = false; // 該題是否已被搶答成功
+    let p1Cooldown = false;  // 防止 P1 答錯後連續亂按
+    let p2Cooldown = false;  // 防止 P2 答錯後連續亂按
 
-    // 瀏覽器內建英文發音
+    // 初始化角色選擇按鈕
+    function initSetup() {
+      const p1Grid = document.getElementById('p1AvatarGrid');
+      const p2Grid = document.getElementById('p2AvatarGrid');
+      p1Grid.innerHTML = '';
+      p2Grid.innerHTML = '';
+
+      avatars.forEach(emoji => {
+        // Player 1 角色按鈕
+        const btn1 = document.createElement('button');
+        btn1.className = 'avatar-btn';
+        btn1.innerText = emoji;
+        btn1.onclick = () => selectAvatar(1, emoji, btn1);
+        p1Grid.appendChild(btn1);
+
+        // Player 2 角色按鈕
+        const btn2 = document.createElement('button');
+        btn2.className = 'avatar-btn';
+        btn2.innerText = emoji;
+        btn2.onclick = () => selectAvatar(2, emoji, btn2);
+        p2Grid.appendChild(btn2);
+      });
+    }
+
+    function selectAvatar(player, emoji, clickedBtn) {
+      playClickTone();
+      if (player === 1) {
+        p1Avatar = emoji;
+        document.getElementById('p1Preview').innerText = emoji;
+        document.querySelectorAll('#p1AvatarGrid .avatar-btn').forEach(b => b.classList.remove('active-p1'));
+        clickedBtn.classList.add('active-p1');
+      } else {
+        p2Avatar = emoji;
+        document.getElementById('p2Preview').innerText = emoji;
+        document.querySelectorAll('#p2AvatarGrid .avatar-btn').forEach(b => b.classList.remove('active-p2'));
+        clickedBtn.classList.add('active-p2');
+      }
+
+      // 兩位玩家都選好角色後，解鎖開始按鈕
+      const startBtn = document.getElementById('startBtn');
+      if (p1Avatar && p2Avatar) {
+        startBtn.disabled = false;
+        startBtn.innerText = "🚀 開始對戰！";
+      }
+    }
+
+    // 語音發音
     function speakWord(text) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'en-US';
-      utterance.rate = 0.85; // 語速稍慢，適合小朋友
+      utterance.rate = 0.85;
       utterance.pitch = 1.1;
       window.speechSynthesis.speak(utterance);
     }
 
-    // 簡單的網頁合成音效（免下載 MP3）
-    function playTone(isCorrect) {
+    function replayWord() {
+      if (currentQIndex < questionBank.length) {
+        speakWord(questionBank[currentQIndex].word);
+      }
+    }
+
+    // 音效產生器
+    function playClickTone() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.setValueAtTime(600, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.08);
+    }
+
+    function playResultTone(isCorrect) {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -227,108 +492,171 @@
 
       if (isCorrect) {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, ctx.currentTime); // Do
-        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // Mi
-        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2); // Sol
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
         osc.start();
-        osc.stop(ctx.currentTime + 0.4);
+        osc.stop(ctx.currentTime + 0.35);
       } else {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(200, ctx.currentTime);
-        osc.frequency.setValueAtTime(160, ctx.currentTime + 0.15);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
         osc.start();
-        osc.stop(ctx.currentTime + 0.3);
+        osc.stop(ctx.currentTime + 0.2);
       }
     }
 
+    // 步驟 2：開始遊戲
     function startGame() {
-      currentIndex = 0;
-      score = 0;
-      document.getElementById('startScreen').classList.add('hidden');
-      document.getElementById('endScreen').classList.add('hidden');
-      updateHeader();
+      p1Score = 0;
+      p2Score = 0;
+      currentQIndex = 0;
+
+      document.getElementById('p1HudAvatar').innerText = p1Avatar;
+      document.getElementById('p2HudAvatar').innerText = p2Avatar;
+      updateScoreBoard();
+
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+
       loadQuestion();
     }
 
-    function updateHeader() {
-      document.getElementById('progressText').innerText = `題目：${currentIndex + 1} / ${wordList.length}`;
-      document.getElementById('scoreText').innerText = `⭐ 星星：${score}`;
+    function updateScoreBoard() {
+      document.getElementById('p1ScoreText').innerText = p1Score;
+      document.getElementById('p2ScoreText').innerText = p2Score;
+      document.getElementById('progressText').innerText = `第 ${currentQIndex + 1} / ${questionBank.length} 題`;
     }
 
+    // 步驟 3：載入題目與雙人各自的四個選項
     function loadQuestion() {
-      isLocked = false;
-      const current = wordList[currentIndex];
-      document.getElementById('picDisplay').innerText = current.pic;
+      roundLocked = false;
+      p1Cooldown = false;
+      p2Cooldown = false;
 
-      const container = document.getElementById('optionsContainer');
+      const q = questionBank[currentQIndex];
+      document.getElementById('questionPic').innerText = q.pic;
+
+      // 幫 P1 和 P2 各自隨機打亂選項順序（避免兩邊位置一模一樣直接偷看）
+      renderPlayerOptions(1, 'p1Options', q.options, q.word);
+      renderPlayerOptions(2, 'p2Options', q.options, q.word);
+
+      setTimeout(() => speakWord(q.word), 200);
+    }
+
+    function renderPlayerOptions(player, containerId, options, answer) {
+      const container = document.getElementById(containerId);
       container.innerHTML = '';
+      const shuffled = [...options].sort(() => Math.random() - 0.5);
 
-      // 隨機打亂選項順序
-      const shuffled = [...current.options].sort(() => Math.random() - 0.5);
-
-      shuffled.forEach((opt) => {
+      shuffled.forEach(opt => {
         const btn = document.createElement('button');
-        btn.className = 'option-btn';
+        btn.className = 'opt-btn';
         btn.innerText = opt;
-        btn.onclick = () => checkAnswer(btn, opt, current.word);
+        // 支援觸控與滑鼠點擊
+        btn.onclick = () => handleAnswer(player, btn, opt, answer);
         container.appendChild(btn);
       });
-
-      // 載入題目後自動唸出單字
-      setTimeout(() => speakWord(current.word), 200);
     }
 
-    function replayCurrentWord() {
-      speakWord(wordList[currentIndex].word);
-    }
-
-    function checkAnswer(btn, selected, answer) {
-      if (isLocked) return;
+    // 處理玩家搶答
+    function handleAnswer(player, btn, selected, answer) {
+      if (roundLocked) return;
+      if (player === 1 && p1Cooldown) return;
+      if (player === 2 && p2Cooldown) return;
 
       if (selected === answer) {
-        isLocked = true;
+        // 答對了！鎖定本題，該玩家加分
+        roundLocked = true;
         btn.classList.add('correct');
-        playTone(true);
+        playResultTone(true);
         speakWord(answer);
-        score++;
-        updateHeader();
 
-        // 1.3 秒後自動進入下一題
+        if (player === 1) p1Score++;
+        else p2Score++;
+        updateScoreBoard();
+
+        // 1.2 秒後進入下一題或結算
         setTimeout(() => {
-          currentIndex++;
-          if (currentIndex < wordList.length) {
-            updateHeader();
+          currentQIndex++;
+          if (currentQIndex < questionBank.length) {
+            updateScoreBoard();
             loadQuestion();
           } else {
-            document.getElementById('finalScore').innerText = `總共獲得了 ${score} 顆星星！`;
-            document.getElementById('endScreen').classList.remove('hidden');
+            showResult();
           }
-        }, 1300);
+        }, 1200);
+
       } else {
+        // 答錯了！懲罰該玩家冷卻 0.8 秒（避免亂點），另一位玩家仍可搶答
         btn.classList.add('wrong');
-        playTone(false);
-        setTimeout(() => {
-          btn.classList.remove('wrong');
-          speakWord(answer); // 答錯時自動重唸一次提示小朋友
-        }, 500);
+        playResultTone(false);
+
+        if (player === 1) {
+          p1Cooldown = true;
+          setTimeout(() => {
+            p1Cooldown = false;
+            btn.classList.remove('wrong');
+          }, 800);
+        } else {
+          p2Cooldown = true;
+          setTimeout(() => {
+            p2Cooldown = false;
+            btn.classList.remove('wrong');
+          }, 800);
+        }
       }
     }
 
-    // 老師鍵盤快捷鍵支援（1~4 選答案，空白鍵重播發音）
-    document.addEventListener('keydown', (e) => {
-      if (!document.getElementById('startScreen').classList.contains('hidden')) return;
-      if (e.key === ' ') {
-        e.preventDefault();
-        replayCurrentWord();
+    // 步驟 5 & 6：結算畫面顯示獲勝角色
+    function showResult() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+
+      document.getElementById('p1FinalText').innerText = `${p1Avatar} Player 1：${p1Score} 分`;
+      document.getElementById('p2FinalText').innerText = `${p2Avatar} Player 2：${p2Score} 分`;
+
+      const winnerAvatarEl = document.getElementById('winnerAvatar');
+      const winnerTitleEl = document.getElementById('winnerTitle');
+      const crownEl = document.getElementById('winnerCrown');
+
+      if (p1Score > p2Score) {
+        crownEl.innerText = "👑";
+        winnerAvatarEl.innerText = p1Avatar;
+        winnerTitleEl.innerText = "Player 1（紅隊）獲勝！";
+        winnerTitleEl.style.color = "#dc2626";
+      } else if (p2Score > p1Score) {
+        crownEl.innerText = "👑";
+        winnerAvatarEl.innerText = p2Avatar;
+        winnerTitleEl.innerText = "Player 2（藍隊）獲勝！";
+        winnerTitleEl.style.color = "#2563eb";
+      } else {
+        crownEl.innerText = "🤝";
+        winnerAvatarEl.innerText = `${p1Avatar} ${p2Avatar}`;
+        winnerTitleEl.innerText = "雙方平手！一樣厲害！";
+        winnerTitleEl.style.color = "#d97706";
       }
-      if (['1', '2', '3', '4'].includes(e.key)) {
-        const buttons = document.querySelectorAll('.option-btn');
-        const idx = parseInt(e.key) - 1;
-        if (buttons[idx]) buttons[idx].click();
-      }
-    });
+    }
+
+    // 步驟 7：回到步驟 1（重新選角）
+    function resetToSetup() {
+      p1Avatar = null;
+      p2Avatar = null;
+      document.getElementById('p1Preview').innerText = "❓";
+      document.getElementById('p2Preview').innerText = "❓";
+      const startBtn = document.getElementById('startBtn');
+      startBtn.disabled = true;
+      startBtn.innerText = "請兩位玩家先選角色";
+
+      initSetup();
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('setupScreen').classList.remove('hidden');
+    }
+
+    // 網頁載入時初始化選角畫面
+    initSetup();
   </script>
 </body>
 </html>
