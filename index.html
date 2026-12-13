@@ -2,13 +2,16 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>教室雙人單字對戰</title>
   <style>
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
+      /* 關鍵設定：開啟多點觸控並停用雙擊縮放，讓兩邊手指可以同時按下 */
+      touch-action: manipulation;
     }
 
     body {
@@ -191,6 +194,7 @@
       max-width: 70%;
       object-fit: contain;
       border-radius: 16px;
+      pointer-events: none;
     }
 
     .speaker-btn {
@@ -204,6 +208,7 @@
       padding: 8px 20px;
       color: #1d4ed8;
       font-weight: bold;
+      pointer-events: none;
     }
 
     .battle-zone {
@@ -231,7 +236,7 @@
       background: white;
       color: #1e293b;
       cursor: pointer;
-      transition: transform 0.08s;
+      transition: transform 0.05s;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -309,7 +314,7 @@
       </div>
     </div>
 
-    <button id="startBtn" class="start-btn" disabled onclick="startGame()">載入題庫中...</button>
+    <button id="startBtn" class="start-btn" disabled onpointerdown="startGame()">載入題庫中...</button>
   </div>
 
   <!-- 步驟 2～4：雙人搶答主畫面 -->
@@ -328,8 +333,8 @@
       </div>
     </div>
 
-    <!-- 中央大圖與發音（自動支援圖片或 Emoji） -->
-    <div class="question-zone" onclick="replayWord()">
+    <!-- 中央大圖與發音 -->
+    <div class="question-zone" onpointerdown="replayWord()">
       <div id="questionVisual"></div>
       <div class="speaker-btn">🔊 重聽發音</div>
     </div>
@@ -352,7 +357,7 @@
       <div style="color: #3b82f6;" id="p2FinalText">🐱 P2：3 分</div>
     </div>
 
-    <button class="start-btn" onclick="resetToSetup()">🔄 再玩一次（重新選角）</button>
+    <button class="start-btn" onpointerdown="resetToSetup()">🔄 再玩一次（重新選角）</button>
   </div>
 
   <script>
@@ -368,17 +373,24 @@
     let p1Cooldown = false;
     let p2Cooldown = false;
 
-    // 從外部 questions.json 載入題庫（加上時間戳記防止讀到舊快取）
+    // 防止長按跳出右鍵選單干擾觸控
+    window.addEventListener('contextmenu', e => e.preventDefault());
+
     async function loadQuestionsFromDB() {
       try {
         const response = await fetch('questions.json?t=' + Date.now());
         if (!response.ok) throw new Error('找不到題庫檔');
         questionBank = await response.json();
       } catch (err) {
-        // 若尚未建立 questions.json，使用預設備用題庫
         questionBank = [
           { word: "apple", pic: "🍎", options: ["apple", "banana", "grape", "orange"] },
-          { word: "dog", pic: "🐶", options: ["cat", "dog", "pig", "cow"] }
+          { word: "dog", pic: "🐶", options: ["cat", "dog", "pig", "cow"] },
+          { word: "bus", pic: "🚌", options: ["car", "bike", "bus", "train"] },
+          { word: "banana", pic: "🍌", options: ["apple", "peach", "lemon", "banana"] },
+          { word: "fish", pic: "🐟", options: ["bird", "fish", "duck", "frog"] },
+          { word: "book", pic: "📖", options: ["pen", "bag", "book", "desk"] },
+          { word: "sun", pic: "☀️", options: ["moon", "star", "cloud", "sun"] },
+          { word: "cat", pic: "🐱", options: ["cat", "tiger", "bear", "rabbit"] }
         ];
       }
       initSetup();
@@ -394,13 +406,20 @@
         const btn1 = document.createElement('button');
         btn1.className = 'avatar-btn';
         btn1.innerText = emoji;
-        btn1.onclick = () => selectAvatar(1, emoji, btn1);
+        // 改用 onpointerdown：兩位小朋友可以同時點選角色，零延遲
+        btn1.onpointerdown = (e) => {
+          e.preventDefault();
+          selectAvatar(1, emoji, btn1);
+        };
         p1Grid.appendChild(btn1);
 
         const btn2 = document.createElement('button');
         btn2.className = 'avatar-btn';
         btn2.innerText = emoji;
-        btn2.onclick = () => selectAvatar(2, emoji, btn2);
+        btn2.onpointerdown = (e) => {
+          e.preventDefault();
+          selectAvatar(2, emoji, btn2);
+        };
         p2Grid.appendChild(btn2);
       });
 
@@ -486,6 +505,7 @@
     }
 
     function startGame() {
+      if (document.getElementById('startBtn').disabled) return;
       p1Score = 0;
       p2Score = 0;
       currentQIndex = 0;
@@ -515,7 +535,6 @@
       const q = questionBank[currentQIndex];
       const visualContainer = document.getElementById('questionVisual');
       
-      // 判斷是老師上傳的圖片，還是 Emoji
       if (q.pic.startsWith('data:image') || q.pic.startsWith('http')) {
         visualContainer.innerHTML = `<img src="${q.pic}" class="question-pic-img" alt="單字圖片">`;
       } else {
@@ -537,7 +556,11 @@
         const btn = document.createElement('button');
         btn.className = 'opt-btn';
         btn.innerText = opt;
-        btn.onclick = () => handleAnswer(player, btn, opt, answer);
+        // 關鍵修正：使用 onpointerdown 支援多指同時拍打搶答，不會互相卡住
+        btn.onpointerdown = (e) => {
+          e.preventDefault();
+          handleAnswer(player, btn, opt, answer);
+        };
         container.appendChild(btn);
       });
     }
@@ -626,7 +649,6 @@
       document.getElementById('setupScreen').classList.remove('hidden');
     }
 
-    // 啟動時先讀取資料庫
     loadQuestionsFromDB();
   </script>
 </body>
